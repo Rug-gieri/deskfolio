@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows XP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', sans-serif;
+            user-select: none;
+        }
+        
+        body {
+            background-color: #008080;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-image 0.5s ease;
+        }
+        
+        /* Papéis de parede disponíveis */
+        .wallpaper-default {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .wallpaper-nature {
+            background-image: url('/background.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .wallpaper-space {
+            background-image: url('https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .wallpaper-abstract {
+            background-image: linear-gradient(45deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #ffd452 100%);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Área de trabalho */
+        .desktop {
+            height: calc(100vh - 40px);
+            padding: 20px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        /* Ícones da área de trabalho */
+        .icon {
+            width: 80px;
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            cursor: pointer;
+            color: white;
+            text-align: center;
+            text-shadow: 1px 1px 2px black;
+            padding: 5px;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+        
+        .icon:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .icon:active {
+            background-color: rgba(0, 0, 255, 0.3);
+        }
+        
+        .icon.selected {
+            background-color: rgba(0, 0, 255, 0.4);
+        }
+        
+        .icon-img {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 5px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        /* Barra de tarefas - Mais clara como no XP original */
+        .taskbar {
+            height: 40px;
+            background: linear-gradient(to bottom, #316ac5 0%, #295bac 3%, #1b4a9b 6%, #1b4a9b 94%, #295bac 97%, #316ac5 100%);
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+            border-top: 2px solid #7b9de0;
+            z-index: 1000;
+            box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Botão Iniciar - Mais vibrante */
+        .start-btn {
+            height: 32px;
+            background: linear-gradient(to bottom, #7cbae7 0%, #3a8dd0 50%, #2d7bc8 100%);
+            border: 1px solid #245ba3;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-right: 5px;
+            min-width: 90px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+        }
+        
+        .start-btn:hover {
+            background: linear-gradient(to bottom, #8cc9f7 0%, #4a9de0 50%, #3d8bd8 100%);
+        }
+        
+        .start-btn:active {
+            background: linear-gradient(to bottom, #3a8dd0 0%, #2d7bc8 50%, #7cbae7 100%);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .start-icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            background-color: white;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8,0 L16,16 L0,16 Z' fill='white'/%3E%3C/svg%3E") no-repeat center;
+        }
+        
+        .taskbar-items {
+            display: flex;
+            flex-grow: 1;
+            height: 100%;
+            align-items: center;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        
+        .clock {
+            color: white;
+            font-size: 12px;
+            padding: 0 12px;
+            border-left: 1px solid #1b4a9b;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            min-width: 70px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+            font-weight: bold;
+            background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.1) 100%);
+        }
+        
+        /* Janelas */
+        .window {
+            position: absolute;
+            border: 2px solid;
+            border-top-color: #f0f0f0;
+            border-left-color: #f0f0f0;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+            background-color: #c0c0c0;
+            box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+            min-width: 300px;
+            min-height: 200px;
+            display: none;
+            flex-direction: column;
+            z-index: 10;
+            resize: both;
+            overflow: hidden;
+        }
+        
+        .window.active {
+            display: flex;
+            z-index: 100;
+        }
+        
+        .window-header {
+            background: linear-gradient(to right, #0a246a 0%, #a6caf0 100%);
+            color: white;
+            padding: 5px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: move;
+            user-select: none;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+            height: 25px;
+        }
+        
+        .window-controls {
+            display: flex;
+        }
+        
+        .window-btn {
+            width: 20px;
+            height: 18px;
+            background-color: #c0c0c0;
+            border: 1px solid;
+            border-top-color: #f0f0f0;
+            border-left-color: #f0f0f0;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-left: 3px;
+            cursor: pointer;
+            min-width: 20px;
+            font-weight: bold;
+        }
+        
+        .window-btn:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .window-btn:active {
+            border-top-color: #808080;
+            border-left-color: #808080;
+            border-right-color: #f0f0f0;
+            border-bottom-color: #f0f0f0;
+        }
+        
+        .window-content {
+            flex-grow: 1;
+            padding: 10px;
+            overflow: auto;
+        }
+        
+        /* Conteúdo do Word */
+        .word-content {
+            background-color: white;
+            height: 100%;
+            padding: 15px;
+            border: 1px solid #ccc;
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        
+        .word-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #003366;
+            padding-bottom: 10px;
+        }
+        
+        .word-header h1 {
+            color: #003366;
+            font-size: 24px;
+            margin-bottom: 5px;
+            word-wrap: break-word;
+        }
+        
+        .word-section {
+            margin-bottom: 15px;
+        }
+        
+        .word-section h2 {
+            color: #003366;
+            font-size: 18px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .word-section ul {
+            padding-left: 20px;
+        }
+        
+        .word-section li {
+            margin-bottom: 8px;
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        /* Menu Iniciar */
+        .start-menu {
+            position: fixed;
+            bottom: 40px;
+            left: 5px;
+            width: 320px;
+            max-width: 90vw;
+            background-color: #c0c0c0;
+            border: 2px solid;
+            border-top-color: #f0f0f0;
+            border-left-color: #f0f0f0;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+            display: none;
+            z-index: 1000;
+            box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .start-menu.active {
+            display: block;
+        }
+        
+        .start-menu-header {
+            background: linear-gradient(to right, #0a246a 0%, #a6caf0 100%);
+            color: white;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            height: 50px;
+        }
+        
+        .start-menu-items {
+            padding: 5px 0;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .start-menu-item {
+            padding: 10px 15px 10px 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            position: relative;
+            font-size: 14px;
+        }
+        
+        .start-menu-item:hover {
+            background-color: #0a246a;
+            color: white;
+        }
+        
+        .menu-icon {
+            width: 24px;
+            height: 24px;
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        /* Ícone na barra de tarefas */
+        .taskbar-icon {
+            height: 32px;
+            padding: 0 12px;
+            background: linear-gradient(to bottom, #5a9de0 0%, #3a8dd0 50%, #2d7bc8 100%);
+            border: 1px solid #245ba3;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            margin-right: 5px;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .taskbar-icon:hover {
+            background: linear-gradient(to bottom, #6aadf0 0%, #4a9de0 50%, #3d8bd8 100%);
+        }
+        
+        .taskbar-icon.active {
+            background: linear-gradient(to bottom, #0c38a0 0%, #0a2e8c 50%, #092579 100%);
+            border-color: #081f66;
+        }
+        
+        /* Modal de desligar */
+        .shutdown-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .shutdown-modal.active {
+            display: flex;
+        }
+        
+        .shutdown-box {
+            width: 400px;
+            max-width: 90vw;
+            background-color: #c0c0c0;
+            border: 2px solid;
+            border-top-color: #f0f0f0;
+            border-left-color: #f0f0f0;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+        }
+        
+        .shutdown-header {
+            background: linear-gradient(to right, #0a246a 0%, #a6caf0 100%);
+            color: white;
+            padding: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .shutdown-content {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .shutdown-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .shutdown-btn {
+            padding: 8px 20px;
+            cursor: pointer;
+            min-width: 100px;
+        }
+        
+        /* Menu de personalização */
+        .personalization-menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            max-width: 90vw;
+            max-height: 80vh;
+            background-color: #c0c0c0;
+            border: 2px solid;
+            border-top-color: #f0f0f0;
+            border-left-color: #f0f0f0;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+            display: none;
+            flex-direction: column;
+            z-index: 1001;
+            overflow: hidden;
+        }
+        
+        .personalization-menu.active {
+            display: flex;
+        }
+        
+        .wallpaper-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        
+        .wallpaper-option {
+            height: 100px;
+            border: 2px solid #808080;
+            cursor: pointer;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 5px;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            font-size: 12px;
+        }
+        
+        .wallpaper-option:hover {
+            border-color: #245edc;
+        }
+        
+        .wallpaper-option.active {
+            border-color: #ffd700;
+            border-width: 3px;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .desktop {
+                padding: 10px;
+            }
+            
+            .icon {
+                width: 70px;
+                height: 80px;
+                font-size: 12px;
+            }
+            
+            .icon-img {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .window {
+                min-width: 250px;
+                min-height: 150px;
+            }
+            
+            .word-header h1 {
+                font-size: 20px;
+            }
+            
+            .word-section h2 {
+                font-size: 16px;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+            }
+            
+            .start-menu {
+                width: 280px;
+            }
+            
+            .start-btn {
+                min-width: 80px;
+                padding: 0 10px;
+            }
+            
+            .clock {
+                padding: 0 8px;
+                min-width: 65px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .desktop {
+                padding: 5px;
+            }
+            
+            .icon {
+                width: 65px;
+                height: 75px;
+                font-size: 11px;
+            }
+            
+            .icon-img {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .window {
+                min-width: 200px;
+                min-height: 120px;
+            }
+            
+            .window-header {
+                font-size: 11px;
+                padding: 4px 6px;
+                height: 22px;
+            }
+            
+            .window-btn {
+                width: 18px;
+                height: 16px;
+                font-size: 10px;
+            }
+            
+            .word-content {
+                padding: 10px;
+            }
+            
+            .word-header h1 {
+                font-size: 18px;
+            }
+            
+            .word-section h2 {
+                font-size: 14px;
+            }
+            
+            .taskbar-icon {
+                padding: 0 8px;
+                font-size: 11px;
+            }
+            
+            .clock {
+                padding: 0 6px;
+                min-width: 60px;
+                font-size: 11px;
+            }
+            
+            .start-btn {
+                min-width: 70px;
+                padding: 0 8px;
+                font-size: 13px;
+            }
+            
+            .start-icon {
+                width: 16px;
+                height: 16px;
+                margin-right: 6px;
+            }
+            
+            .wallpaper-options {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .wallpaper-option {
+                height: 80px;
+            }
+        }
+        
+        /* Para telas muito pequenas */
+        @media (max-width: 320px) {
+            .icon {
+                width: 60px;
+                height: 70px;
+                font-size: 10px;
+            }
+            
+            .icon-img {
+                width: 32px;
+                height: 32px;
+            }
+            
+            .window {
+                min-width: 180px;
+            }
+            
+            .word-header h1 {
+                font-size: 16px;
+            }
+            
+            .start-menu {
+                width: 250px;
+            }
+        }
+        
+        /* Ajuste de ícones em telas pequenas */
+        @media (max-height: 600px) {
+            .desktop {
+                padding: 5px;
+            }
+            
+            .icon {
+                width: 60px;
+                height: 65px;
+                margin-bottom: 5px;
+            }
+            
+            .icon-img {
+                width: 32px;
+                height: 32px;
+                margin-bottom: 3px;
+            }
+        }
+        
+        /* Botão de ajuda para mobile */
+        .mobile-help {
+            position: fixed;
+            bottom: 45px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(to bottom, #3a8dd0 0%, #2d7bc8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            display: none;
+            border: 1px solid #245ba3;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-help {
+                display: flex;
+            }
+        }
+        
+        /* Estilos para os ícones SVG */
+        .icon-my-computer {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FFA500' d='M24,6L6,24v18h36V24L24,6z M24,11.5l11.5,11.5v13h-23V23L24,11.5z'/%3E%3Crect x='18' y='28' fill='%23FFA500' width='12' height='2'/%3E%3C/svg%3E");
+        }
+        
+        .icon-word {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%231F6FD9' d='M12,42h24c2.2,0,4-1.8,4-4V10c0-2.2-1.8-4-4-4H12c-2.2,0-4,1.8-4,4v28C8,40.2,9.8,42,12,42z'/%3E%3Cpath fill='%23FFFFFF' d='M14,14h20v20H14V14z'/%3E%3Cpath fill='%231F6FD9' d='M22,20l2,8l2-8h4l-4,14h-4l-4-14H22z'/%3E%3C/svg%3E");
+        }
+        
+        .icon-recycle {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FF6347' d='M32,42H16c-2.2,0-4-1.8-4-4V20h24v18C36,40.2,34.2,42,32,42z'/%3E%3Cpolygon fill='%23FF6347' points='24,6 30,16 18,16'/%3E%3Crect x='20' y='16' fill='%23FF6347' width='8' height='4'/%3E%3C/svg%3E");
+        }
+        
+        .icon-wallpaper {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%239B59B6' d='M12,36h24c2.2,0,4-1.8,4-4V16c0-2.2-1.8-4-4-4H12c-2.2,0-4,1.8-4,4v16C8,34.2,9.8,36,12,36z'/%3E%3Ccircle fill='%23E74C3C' cx='24' cy='24' r='6'/%3E%3Crect x='14' y='14' fill='%233498DB' width='6' height='6'/%3E%3Crect x='28' y='28' fill='%232ECC71' width='6' height='6'/%3E%3C/svg%3E");
+        }
+        
+        .icon-help {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle fill='%233498DB' cx='24' cy='24' r='20'/%3E%3Cpath fill='%23FFFFFF' d='M22,34h4v-4h-4V34z M24,12c-4.4,0-8,3.6-8,8h4c0-2.2,1.8-4,4-4s4,1.8,4,4c0,2-1.5,3.6-3.4,4l-2.6,1.2V28h4v-1.9 c3.4-1.1,6-4.2,6-8.1C32,15.6,28.4,12,24,12z'/%3E%3C/svg%3E");
+        }
+        
+        /* Ícones para o menu iniciar */
+        .menu-icon-word {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231F6FD9' d='M12,2C6.5,2,2,6.5,2,12s4.5,10,10,10s10-4.5,10-10S17.5,2,12,2z M16.2,16.2H7.8V7.8h8.4V16.2z'/%3E%3Cpath fill='%23FFFFFF' d='M9.6,9.6h4.8v4.8H9.6V9.6z'/%3E%3C/svg%3E");
+        }
+        
+        .menu-icon-computer {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FFA500' d='M20,18c1.1,0,2-0.9,2-2V6c0-1.1-0.9-2-2-2H4C2.9,4,2,4.9,2,6v10c0,1.1,0.9,2,2,2H0v2h24v-2H20z M4,6h16v10H4V6z'/%3E%3C/svg%3E");
+        }
+        
+        .menu-icon-recycle {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF6347' d='M6,19c0,1.1,0.9,2,2,2h8c1.1,0,2-0.9,2-2V7H6V19z M19,4h-3.5l-1-1h-5l-1,1H5v2h14V4z'/%3E%3C/svg%3E");
+        }
+        
+        .menu-icon-wallpaper {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%239B59B6' d='M21,3H3C1.9,3,1,3.9,1,5v14c0,1.1,0.9,2,2,2h18c1.1,0,2-0.9,2-2V5C23,3.9,22.1,3,21,3z M21,19H3V5h18V19z'/%3E%3Ccircle fill='%23E74C3C' cx='12' cy='12' r='3'/%3E%3Crect x='7' y='7' fill='%233498DB' width='3' height='3'/%3E%3Crect x='14' y='14' fill='%232ECC71' width='3' height='3'/%3E%3C/svg%3E");
+        }
+        
+        .menu-icon-shutdown {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23808080' d='M13,3h-2v10h2V3z M16.2,5.2l-1.4,1.4C16.5,8.1,17,9.5,17,11c0,2.8-2.2,5-5,5s-5-2.2-5-5c0-1.5,0.5-2.9,1.4-4l-1.4-1.4 C5.2,7.7,4.5,9.3,4.5,11c0,3.9,3.1,7,7,7s7-3.1,7-7C18.5,9.3,17.8,7.7,16.2,5.2z'/%3E%3C/svg%3E");
+        }
+        
+        /* Barra de tarefas separador */
+        .taskbar-separator {
+            height: 24px;
+            width: 1px;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body class="wallpaper-default">
+    <!-- Área de trabalho -->
+    <div class="desktop">
+        <!-- Ícone do Meu Computador -->
+        <div class="icon" style="top: 20px; left: 20px;" onclick="openWindow('mycomputer')" id="icon-mycomputer">
+            <div class="icon-img icon-my-computer"></div>
+            <span>Meu Computador</span>
+        </div>
+        
+        <!-- Ícone do Word -->
+        <div class="icon" style="top: 20px; left: 120px;" onclick="openWindow('word')" id="icon-word">
+            <div class="icon-img icon-word"></div>
+            <span>Microsoft Word</span>
+        </div>
+        
+        <!-- Ícone da Lixeira -->
+        <div class="icon" style="top: 120px; left: 20px;" onclick="openWindow('recycle')" id="icon-recycle">
+            <div class="icon-img icon-recycle"></div>
+            <span>Lixeira</span>
+        </div>
+        
+        <!-- Ícone de Personalização -->
+        <div class="icon" style="top: 120px; left: 120px;" onclick="openPersonalization()" id="icon-wallpaper">
+            <div class="icon-img icon-wallpaper"></div>
+            <span>Papel de Parede</span>
+        </div>
+        
+        <!-- Ícone de Ajuda (apenas mobile) -->
+        <div class="icon" style="top: 220px; left: 20px; display: none;" onclick="openWindow('help')" id="icon-help">
+            <div class="icon-img icon-help"></div>
+            <span>Ajuda</span>
+        </div>
+        
+        <!-- Janela do Word -->
+        <div class="window" id="word-window" style="width: 700px; height: 500px; top: 100px; left: 200px;">
+            <div class="window-header">
+                <span>Currículo.docx - Microsoft Word</span>
+                <div class="window-controls">
+                    <div class="window-btn" onclick="minimizeWindow('word')">_</div>
+                    <div class="window-btn" onclick="maximizeWindow('word')">□</div>
+                    <div class="window-btn" onclick="closeWindow('word')">×</div>
+                </div>
+            </div>
+            <div class="window-content">
+                <div class="word-content">
+                    <div class="word-header">
+                        <h1>Rafael Ruggieri</h1>
+                        <p>Desenvolvedor Web Full Stack</p>
+                        <p>rafelruggieri.ti@gmail.com • (69) 99241-8794 • Porto Velho, RO</p>
+                        <p>linkedin.com/in/rafaelruggieri • github.com/rug-gieri</p>
+                    </div>
+                    
+                    <div class="word-section">
+                        <h2>Resumo Profissional</h2>
+                        <p>Desenvolvedor web com 5 anos de experiência em criação de aplicações front-end e back-end. Especializado em JavaScript, React, Node.js e bancos de dados relacionais. Apaixonado por criar soluções inovadoras e eficientes que agregam valor aos negócios.</p>
+                    </div>
+                    
+                    <div class="word-section">
+                        <h2>Experiência Profissional</h2>
+                        <ul>
+                            <li><strong>Desenvolvedor Full Stack - Tech Solutions SA</strong> (2020 - Presente): Liderou o desenvolvimento de 3 grandes projetos web utilizando React e Node.js, resultando em aumento de 30% na eficiência dos processos internos.</li>
+                            <li><strong>Desenvolvedor Front-end - InovaWeb LTDA</strong> (2018 - 2020): Desenvolveu interfaces responsivas e otimizadas para SEO, melhorando a experiência do usuário em 40%.</li>
+                            <li><strong>Estagiário em Desenvolvimento - StartUp Tech</strong> (2017 - 2018): Colaborou na criação de aplicações web e mobile, participando de todo o ciclo de desenvolvimento.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="word-section">
+                        <h2>Formação Acadêmica</h2>
+                        <ul>
+                            <li><strong>Bacharelado em Ciência da Computação</strong> - Universidade de São Paulo (USP) - Conclusão: 2018</li>
+                            <li><strong>Pós-graduação em Desenvolvimento Web Avançado</strong> - Instituto de Tecnologia (INTEC) - Conclusão: 2020</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="word-section">
+                        <h2>Habilidades Técnicas</h2>
+                        <ul>
+                            <li><strong>Front-end:</strong> HTML5, CSS3, JavaScript (ES6+), React, Vue.js, TypeScript</li>
+                            <li><strong>Back-end:</strong> Node.js, Express, Python, Django, PHP, Laravel</li>
+                            <li><strong>Banco de Dados:</strong> MySQL, PostgreSQL, MongoDB, Redis</li>
+                            <li><strong>Ferramentas:</strong> Git, Docker, AWS, Figma, Jenkins</li>
+                            <li><strong>Idiomas:</strong> Português (nativo), Inglês (avançado), Espanhol (intermediário)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Janela do Meu Computador -->
+        <div class="window" id="mycomputer-window" style="width: 500px; height: 400px; top: 150px; left: 100px;">
+            <div class="window-header">
+                <span>Meu Computador</span>
+                <div class="window-controls">
+                    <div class="window-btn" onclick="minimizeWindow('mycomputer')">_</div>
+                    <div class="window-btn" onclick="maximizeWindow('mycomputer')">□</div>
+                    <div class="window-btn" onclick="closeWindow('mycomputer')">×</div>
+                </div>
+            </div>
+            <div class="window-content">
+                <p>Unidades de disco:</p>
+                <ul>
+                    <li>Disco Local (C:)</li>
+                    <li>Disco de Dados (D:)</li>
+                    <li>CD-ROM (E:)</li>
+                </ul>
+                <p>Dispositivos com armazenamento removível:</p>
+                <ul>
+                    <li>Disquete (A:)</li>
+                    <li>USB Drive (F:)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Janela da Lixeira -->
+        <div class="window" id="recycle-window" style="width: 400px; height: 300px; top: 200px; left: 300px;">
+            <div class="window-header">
+                <span>Lixeira</span>
+                <div class="window-controls">
+                    <div class="window-btn" onclick="minimizeWindow('recycle')">_</div>
+                    <div class="window-btn" onclick="maximizeWindow('recycle')">□</div>
+                    <div class="window-btn" onclick="closeWindow('recycle')">×</div>
+                </div>
+            </div>
+            <div class="window-content">
+                <p>A lixeira está vazia.</p>
+                <p>Para excluir um arquivo ou pasta, arraste-o para a Lixeira.</p>
+                <p>Para esvaziar a Lixeira, clique em "Esvaziar Lixeira" no menu Arquivo.</p>
+            </div>
+        </div>
+        
+        <!-- Janela de Ajuda -->
+        <div class="window" id="help-window" style="width: 400px; height: 300px; top: 150px; left: 50px;">
+            <div class="window-header">
+                <span>Ajuda do Windows XP</span>
+                <div class="window-controls">
+                    <div class="window-btn" onclick="minimizeWindow('help')">_</div>
+                    <div class="window-btn" onclick="maximizeWindow('help')">□</div>
+                    <div class="window-btn" onclick="closeWindow('help')">×</div>
+                </div>
+            </div>
+            <div class="window-content">
+                <h3>Como usar este simulador:</h3>
+                <ul>
+                    <li><strong>Clique nos ícones</strong> da área de trabalho para abrir aplicações</li>
+                    <li><strong>Arraste o cabeçalho</strong> das janelas para movê-las</li>
+                    <li>Use os botões no canto superior direito para <strong>minimizar, maximizar ou fechar</strong> janelas</li>
+                    <li>Clique no botão <strong>"Iniciar"</strong> para abrir o menu principal</li>
+                    <li>Use o ícone <strong>"Papel de Parede"</strong> para personalizar o fundo</li>
+                    <li><strong>Em dispositivos móveis:</strong> use toques e gestos para interagir</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Barra de tarefas -->
+    <div class="taskbar">
+        <div class="start-btn" onclick="toggleStartMenu()">
+            <div class="start-icon"></div>
+            Iniciar
+        </div>
+        
+        <div class="taskbar-items">
+            <!-- Ícones da barra de tarefas serão adicionados dinamicamente -->
+        </div>
+        
+        <div class="clock" id="clock">00:00</div>
+    </div>
+    
+    <!-- Menu Iniciar -->
+    <div class="start-menu" id="start-menu">
+        <div class="start-menu-header">
+            <div style="font-size: 18px;">Windows XP</div>
+        </div>
+        <div class="start-menu-items">
+            <div class="start-menu-item" onclick="openWindow('word')">
+                <div class="menu-icon menu-icon-word"></div>
+                <span>Microsoft Word (Currículo)</span>
+            </div>
+            <div class="start-menu-item" onclick="openWindow('mycomputer')">
+                <div class="menu-icon menu-icon-computer"></div>
+                <span>Meu Computador</span>
+            </div>
+            <div class="start-menu-item" onclick="openWindow('recycle')">
+                <div class="menu-icon menu-icon-recycle"></div>
+                <span>Lixeira</span>
+            </div>
+            <div class="start-menu-item" onclick="openPersonalization()">
+                <div class="menu-icon menu-icon-wallpaper"></div>
+                <span>Personalizar Papel de Parede</span>
+            </div>
+            <div class="start-menu-item" onclick="openWindow('help')">
+                <div class="menu-icon icon-help"></div>
+                <span>Ajuda e Suporte</span>
+            </div>
+            <div class="start-menu-item" onclick="showShutdown()">
+                <div class="menu-icon menu-icon-shutdown"></div>
+                <span>Desligar o computador...</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de personalização -->
+    <div class="personalization-menu" id="personalization-menu">
+        <div class="window-header">
+            <span>Personalizar Papel de Parede</span>
+            <div class="window-controls">
+                <div class="window-btn" onclick="closePersonalization()">×</div>
+            </div>
+        </div>
+        <div class="window-content">
+            <p>Selecione um papel de parede:</p>
+            <div class="wallpaper-options">
+                <div class="wallpaper-option active" style="background-color: #008080;" onclick="changeWallpaper('default')">
+                    Windows XP Default
+                </div>
+                <div class="wallpaper-option" style="background-image: url('/background.jpg')" onclick="changeWallpaper('nature')">
+                    Natureza
+                </div>
+                <div class="wallpaper-option" style="background-image: url('https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80')" onclick="changeWallpaper('space')">
+                    Espaço
+                </div>
+                <div class="wallpaper-option" style="background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c, #ffd452)" onclick="changeWallpaper('abstract')">
+                    Abstrato
+                </div>
+                <div class="wallpaper-option" style="background-color: #2c3e50;" onclick="changeWallpaper('dark')">
+                    Escuro
+                </div>
+                <div class="wallpaper-option" style="background-color: #ecf0f1;" onclick="changeWallpaper('light')">
+                    Claro
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de desligar -->
+    <div class="shutdown-modal" id="shutdown-modal">
+        <div class="shutdown-box">
+            <div class="shutdown-header">Desligar o Windows</div>
+            <div class="shutdown-content">
+                <p>O que você deseja que o computador faça?</p>
+                <div class="shutdown-options">
+                    <button class="window-btn shutdown-btn" onclick="shutdown()">Desligar</button>
+                    <button class="window-btn shutdown-btn" onclick="restart()">Reiniciar</button>
+                    <button class="window-btn shutdown-btn" onclick="hideShutdown()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Atualizar relógio
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}`;
+        }
+        
+        // Inicializar relógio
+        updateClock();
+        setInterval(updateClock, 60000);
+        
+        // Controlar janelas
+        let activeWindows = [];
+        let zIndex = 10;
+        let currentWallpaper = 'default';
+        let selectedIcon = null;
+        
+        function openWindow(windowId) {
+            const window = document.getElementById(`${windowId}-window`);
+            const taskbarItems = document.querySelector('.taskbar-items');
+            
+            // Desselecionar ícone anterior
+            if (selectedIcon) {
+                selectedIcon.classList.remove('selected');
+            }
+            
+            // Selecionar ícone atual
+            const icon = document.getElementById(`icon-${windowId}`);
+            if (icon) {
+                icon.classList.add('selected');
+                selectedIcon = icon;
+            }
+            
+            // Fechar menu iniciar se estiver aberto
+            document.getElementById('start-menu').classList.remove('active');
+            document.getElementById('personalization-menu').classList.remove('active');
+            
+            // Se a janela já estiver aberta, apenas trazer para frente
+            if (window.classList.contains('active')) {
+                bringToFront(windowId);
+                return;
+            }
+            
+            // Ajustar tamanho da janela para mobile
+            if (windowId === 'word' && window.innerWidth <= 768) {
+                window.style.width = '90vw';
+                window.style.height = '70vh';
+                window.style.top = '10px';
+                window.style.left = '5vw';
+            }
+            
+            // Mostrar a janela
+            window.classList.add('active');
+            window.style.zIndex = ++zIndex;
+            
+            // Adicionar à lista de janelas ativas
+            if (!activeWindows.includes(windowId)) {
+                activeWindows.push(windowId);
+            }
+            
+            // Adicionar ícone à barra de tarefas
+            const taskbarIcon = document.createElement('div');
+            taskbarIcon.className = 'taskbar-icon';
+            taskbarIcon.id = `taskbar-${windowId}`;
+            
+            // Adicionar ícone à barra de tarefas
+            let iconHtml = '';
+            if (windowId === 'word') {
+                iconHtml = '<div style="display:inline-block;width:16px;height:16px;margin-right:5px;background-color:#1F6FD9;border-radius:2px;"></div> Currículo.docx';
+            } else if (windowId === 'mycomputer') {
+                iconHtml = '<div style="display:inline-block;width:16px;height:16px;margin-right:5px;background-color:#FFA500;border-radius:2px;"></div> Meu Computador';
+            } else if (windowId === 'recycle') {
+                iconHtml = '<div style="display:inline-block;width:16px;height:16px;margin-right:5px;background-color:#FF6347;border-radius:2px;"></div> Lixeira';
+            } else if (windowId === 'help') {
+                iconHtml = '<div style="display:inline-block;width:16px;height:16px;margin-right:5px;background-color:#3498DB;border-radius:2px;"></div> Ajuda';
+            }
+            
+            taskbarIcon.innerHTML = iconHtml;
+            taskbarIcon.onclick = () => {
+                if (window.classList.contains('active')) {
+                    minimizeWindow(windowId);
+                } else {
+                    restoreWindow(windowId);
+                }
+            };
+            taskbarItems.appendChild(taskbarIcon);
+            
+            // Trazer para frente
+            bringToFront(windowId);
+            
+            // Aplicar funcionalidade de arrastar
+            makeDraggable(windowId);
+        }
+        
+        function closeWindow(windowId) {
+            const window = document.getElementById(`${windowId}-window`);
+            const taskbarIcon = document.getElementById(`taskbar-${windowId}`);
+            
+            // Desselecionar ícone
+            const icon = document.getElementById(`icon-${windowId}`);
+            if (icon) {
+                icon.classList.remove('selected');
+            }
+            
+            // Esconder a janela
+            window.classList.remove('active');
+            
+            // Remover da lista de janelas ativas
+            const index = activeWindows.indexOf(windowId);
+            if (index > -1) {
+                activeWindows.splice(index, 1);
+            }
+            
+            // Remover ícone da barra de tarefas
+            if (taskbarIcon) {
+                taskbarIcon.remove();
+            }
+        }
+        
+        function minimizeWindow(windowId) {
+            const window = document.getElementById(`${windowId}-window`);
+            const taskbarIcon = document.getElementById(`taskbar-${windowId}`);
+            
+            // Desselecionar ícone
+            const icon = document.getElementById(`icon-${windowId}`);
+            if (icon) {
+                icon.classList.remove('selected');
+            }
+            
+            // Esconder a janela
+            window.classList.remove('active');
+            
+            // Destacar ícone na barra de tarefas
+            if (taskbarIcon) {
+                taskbarIcon.classList.add('active');
+            }
+        }
+        
+        function restoreWindow(windowId) {
+            const window = document.getElementById(`${windowId}-window`);
+            const taskbarIcon = document.getElementById(`taskbar-${windowId}`);
+            
+            // Selecionar ícone
+            const icon = document.getElementById(`icon-${windowId}`);
+            if (icon) {
+                icon.classList.add('selected');
+                selectedIcon = icon;
+            }
+            
+            // Mostrar a janela
+            window.classList.add('active');
+            window.style.zIndex = ++zIndex;
+            
+            // Remover destaque do ícone na barra de tarefas
+            if (taskbarIcon) {
+                taskbarIcon.classList.remove('active');
+            }
+            
+            // Trazer para frente
+            bringToFront(windowId);
+        }
+        
+        function maximizeWindow(windowId) {
+            const window = document.getElementById(`${windowId}-window`);
+            
+            if (window.style.width === '95vw' && window.style.height === '85vh') {
+                // Restaurar tamanho
+                window.style.width = '';
+                window.style.height = '';
+                window.style.top = '';
+                window.style.left = '';
+                window.style.maxWidth = '';
+                window.style.maxHeight = '';
+            } else {
+                // Maximizar
+                window.style.width = '95vw';
+                window.style.height = '85vh';
+                window.style.top = '20px';
+                window.style.left = '20px';
+                window.style.maxWidth = '95vw';
+                window.style.maxHeight = '85vh';
+            }
+            
+            // Trazer para frente
+            bringToFront(windowId);
+        }
+        
+        function bringToFront(windowId) {
+            const window = document.getElementById(`${windowId}-window`);
+            const taskbarIcon = document.getElementById(`taskbar-${windowId}`);
+            
+            // Aumentar z-index
+            window.style.zIndex = ++zIndex;
+            
+            // Remover destaque de outros ícones na barra de tarefas
+            document.querySelectorAll('.taskbar-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            
+            // Destacar ícone na barra de tarefas se a janela estiver ativa
+            if (taskbarIcon && window.classList.contains('active')) {
+                taskbarIcon.classList.add('active');
+            }
+        }
+        
+        // Tornar as janelas arrastáveis
+        function makeDraggable(windowId) {
+            const window = document.getElementById(`${windowId}-window`);
+            const header = window.querySelector('.window-header');
+            
+            let isDragging = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            
+            // Limpar event listeners anteriores
+            header.removeEventListener('mousedown', startDragging);
+            header.removeEventListener('touchstart', startDraggingTouch);
+            
+            // Event listeners para desktop
+            header.addEventListener('mousedown', startDragging);
+            
+            // Event listeners para mobile (toque)
+            header.addEventListener('touchstart', startDraggingTouch);
+            
+            function startDragging(e) {
+                // Trazer para frente
+                bringToFront(windowId);
+                
+                isDragging = true;
+                initialX = e.clientX - window.offsetLeft;
+                initialY = e.clientY - window.offsetTop;
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', stopDragging);
+            }
+            
+            function startDraggingTouch(e) {
+                // Trazer para frente
+                bringToFront(windowId);
+                
+                isDragging = true;
+                const touch = e.touches[0];
+                initialX = touch.clientX - window.offsetLeft;
+                initialY = touch.clientY - window.offsetTop;
+                
+                document.addEventListener('touchmove', dragTouch);
+                document.addEventListener('touchend', stopDraggingTouch);
+                e.preventDefault();
+            }
+            
+            function drag(e) {
+                if (isDragging) {
+                    e.preventDefault();
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+                    
+                    // Limitar movimento para dentro da tela
+                    const maxX = window.parentElement.clientWidth - window.offsetWidth;
+                    const maxY = window.parentElement.clientHeight - window.offsetHeight;
+                    
+                    currentX = Math.max(0, Math.min(currentX, maxX));
+                    currentY = Math.max(0, Math.min(currentY, maxY));
+                    
+                    window.style.left = currentX + 'px';
+                    window.style.top = currentY + 'px';
+                }
+            }
+            
+            function dragTouch(e) {
+                if (isDragging) {
+                    const touch = e.touches[0];
+                    currentX = touch.clientX - initialX;
+                    currentY = touch.clientY - initialY;
+                    
+                    // Limitar movimento para dentro da tela
+                    const maxX = window.parentElement.clientWidth - window.offsetWidth;
+                    const maxY = window.parentElement.clientHeight - window.offsetHeight;
+                    
+                    currentX = Math.max(0, Math.min(currentX, maxX));
+                    currentY = Math.max(0, Math.min(currentY, maxY));
+                    
+                    window.style.left = currentX + 'px';
+                    window.style.top = currentY + 'px';
+                }
+            }
+            
+            function stopDragging() {
+                isDragging = false;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDragging);
+            }
+            
+            function stopDraggingTouch() {
+                isDragging = false;
+                document.removeEventListener('touchmove', dragTouch);
+                document.removeEventListener('touchend', stopDraggingTouch);
+            }
+        }
+        
+        // Controlar menu iniciar
+        function toggleStartMenu() {
+            const startMenu = document.getElementById('start-menu');
+            startMenu.classList.toggle('active');
+            
+            // Fechar outras janelas se estiverem abertas
+            if (startMenu.classList.contains('active')) {
+                bringToFront('start-menu');
+                document.getElementById('personalization-menu').classList.remove('active');
+            }
+        }
+        
+        // Fechar menu iniciar ao clicar fora
+        document.addEventListener('click', (e) => {
+            const startMenu = document.getElementById('start-menu');
+            const startBtn = document.querySelector('.start-btn');
+            
+            if (!startMenu.contains(e.target) && !startBtn.contains(e.target)) {
+                startMenu.classList.remove('active');
+            }
+        });
+        
+        // Controlar modal de desligar
+        function showShutdown() {
+            document.getElementById('shutdown-modal').classList.add('active');
+            document.getElementById('start-menu').classList.remove('active');
+        }
+        
+        function hideShutdown() {
+            document.getElementById('shutdown-modal').classList.remove('active');
+        }
+        
+        function shutdown() {
+            alert('Windows está se desligando...');
+            hideShutdown();
+        }
+        
+        function restart() {
+            alert('Windows está reiniciando...');
+            hideShutdown();
+        }
+        
+        // Personalização - Papel de Parede
+        function openPersonalization() {
+            document.getElementById('personalization-menu').classList.add('active');
+            document.getElementById('start-menu').classList.remove('active');
+            
+            // Marcar a opção atual como ativa
+            document.querySelectorAll('.wallpaper-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            
+            const activeOption = document.querySelector(`.wallpaper-option[onclick*="${currentWallpaper}"]`);
+            if (activeOption) {
+                activeOption.classList.add('active');
+            }
+        }
+        
+        function closePersonalization() {
+            document.getElementById('personalization-menu').classList.remove('active');
+        }
+        
+        function changeWallpaper(type) {
+            // Remover todas as classes de wallpaper
+            document.body.classList.remove(
+                'wallpaper-default',
+                'wallpaper-nature',
+                'wallpaper-space',
+                'wallpaper-abstract'
+            );
+            
+            // Adicionar a nova classe
+            if (type === 'default') {
+                document.body.classList.add('wallpaper-default');
+            } else if (type === 'nature') {
+                document.body.classList.add('wallpaper-nature');
+            } else if (type === 'space') {
+                document.body.classList.add('wallpaper-space');
+            } else if (type === 'abstract') {
+                document.body.classList.add('wallpaper-abstract');
+            } else if (type === 'dark') {
+                document.body.style.backgroundColor = '#2c3e50';
+                document.body.style.backgroundImage = 'none';
+            } else if (type === 'light') {
+                document.body.style.backgroundColor = '#ecf0f1';
+                document.body.style.backgroundImage = 'none';
+            }
+            
+            // Atualizar opção ativa
+            document.querySelectorAll('.wallpaper-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Salvar preferência
+            currentWallpaper = type;
+            localStorage.setItem('xp-wallpaper', type);
+            
+            // Fechar janela de personalização após 1 segundo
+            setTimeout(() => {
+                closePersonalization();
+            }, 1000);
+        }
+        
+        // Detectar tamanho da tela e ajustar layout
+        function adjustLayoutForScreenSize() {
+            const isMobile = window.innerWidth <= 768;
+            const helpIcon = document.getElementById('icon-help');
+            
+            if (isMobile) {
+                // Mostrar ícone de ajuda na área de trabalho
+                if (helpIcon) {
+                    helpIcon.style.display = 'flex';
+                }
+                
+                // Reposicionar ícones para telas pequenas
+                const icons = document.querySelectorAll('.icon');
+                icons.forEach((icon, index) => {
+                    const row = Math.floor(index / 3);
+                    const col = index % 3;
+                    icon.style.top = `${20 + row * 110}px`;
+                    icon.style.left = `${20 + col * 100}px`;
+                });
+            } else {
+                // Esconder ícone de ajuda na área de trabalho
+                if (helpIcon) {
+                    helpIcon.style.display = 'none';
+                }
+                
+                // Posição original dos ícones
+                const icons = [
+                    {id: 'mycomputer', top: '20px', left: '20px'},
+                    {id: 'word', top: '20px', left: '120px'},
+                    {id: 'recycle', top: '120px', left: '20px'},
+                    {id: 'wallpaper', top: '120px', left: '120px'},
+                    {id: 'help', top: '220px', left: '20px'}
+                ];
+                
+                icons.forEach(icon => {
+                    const el = document.getElementById(`icon-${icon.id}`);
+                    if (el) {
+                        el.style.top = icon.top;
+                        el.style.left = icon.left;
+                    }
+                });
+            }
+        }
+        
+        // Carregar papel de parede salvo
+        function loadSavedWallpaper() {
+            const savedWallpaper = localStorage.getItem('xp-wallpaper');
+            if (savedWallpaper) {
+                changeWallpaper(savedWallpaper);
+            }
+        }
+        
+        // Selecionar ícones ao clicar na área de trabalho
+        function selectIcon(iconId) {
+            // Desselecionar ícone anterior
+            if (selectedIcon) {
+                selectedIcon.classList.remove('selected');
+            }
+            
+            // Selecionar novo ícone
+            const icon = document.getElementById(`icon-${iconId}`);
+            if (icon) {
+                icon.classList.add('selected');
+                selectedIcon = icon;
+            }
+        }
+        
+        // Desselecionar ícones ao clicar na área de trabalho vazia
+        document.querySelector('.desktop').addEventListener('click', (e) => {
+            if (!e.target.closest('.icon') && !e.target.closest('.window')) {
+                if (selectedIcon) {
+                    selectedIcon.classList.remove('selected');
+                    selectedIcon = null;
+                }
+            }
+        });
+        
+        // Inicializar
+        window.addEventListener('load', () => {
+            // Carregar papel de parede salvo
+            loadSavedWallpaper();
+            
+            // Ajustar layout inicial
+            adjustLayoutForScreenSize();
+            
+            // Abrir o Word automaticamente após um tempo
+            setTimeout(() => {
+                openWindow('word');
+            }, 1000);
+            
+            // Mostrar ajuda automaticamente em mobile
+            if (window.innerWidth <= 768) {
+                setTimeout(() => {
+                    openWindow('help');
+                }, 2000);
+            }
+        });
+        
+        // Ajustar layout quando a tela for redimensionada
+        window.addEventListener('resize', adjustLayoutForScreenSize);
+        
+        // Inicializar arrastar para todas as janelas
+        ['word', 'mycomputer', 'recycle', 'help'].forEach(makeDraggable);
+        
+        // Fechar janelas ao clicar fora (exceto para mobile)
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth > 768) {
+                const personalizationMenu = document.getElementById('personalization-menu');
+                const shutdownModal = document.getElementById('shutdown-modal');
+                
+                if (personalizationMenu.classList.contains('active') && 
+                    !personalizationMenu.contains(e.target) && 
+                    !e.target.closest('.icon')) {
+                    closePersonalization();
+                }
+                
+                if (shutdownModal.classList.contains('active') && 
+                    !shutdownModal.contains(e.target)) {
+                    hideShutdown();
+                }
+            }
+        });
+        
+        // Prevenir comportamento padrão de toque em elementos arrastáveis
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.classList.contains('window-header')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
